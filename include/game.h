@@ -21,4 +21,7 @@ typedef struct {
     int y;
 } Player;
 
+[[nodiscard]] bool map_create(Map* map, int height, int width);
+void map_destroy(Map* map);
+
 #endif
