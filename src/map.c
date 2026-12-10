@@ -46,17 +46,13 @@ void map_destroy(Map* map) {
     return map->tiles[index];
 }
 
-[[nodiscard]] bool map_set_tile(const Map* map, Tile* tile, int x, int y) {
-    if (tile == nullptr) {
-        return false;
-    }
-
+[[nodiscard]] bool map_set_tile(Map* map, Tile tile, int x, int y) {
     if (!isValidTile(map, x, y)) {
         return false;
     }
     int index = y * map->width + x;
 
-    map->tiles[index] = *tile;
+    map->tiles[index] = tile;
 
     return true;
 }
