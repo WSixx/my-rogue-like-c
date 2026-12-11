@@ -32,7 +32,6 @@ int main(void) {
             }
         }
     }
-
     map_draw(&map);
     map_destroy(&map);
     return EXIT_SUCCESS;
