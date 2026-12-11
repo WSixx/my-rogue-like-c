@@ -1,5 +1,39 @@
 #include "game.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 
-int main(void) { return EXIT_SUCCESS; }
+int main(void) {
+    Map map;
+
+    int width = 10;
+    int height = 6;
+
+    // 10x6
+    bool map_created = map_create(&map, width, height);
+
+    if (!map_created) {
+        printf("Map was not created\n");
+        return EXIT_FAILURE;
+    }
+
+    for (int y = 1; y < height - 1; y++) {
+        for (int x = 1; x < width - 1; x++) {
+            bool map_seted = false;
+            if (x == 4 && y == 4) {
+                map_seted = map_set_tile(&map, TILE_STAIR, x, y);
+            } else {
+                map_seted = map_set_tile(&map, TILE_FLOOR, x, y);
+            }
+            if (!map_seted) {
+                printf("Map was not seted\n");
+                map_destroy(&map);
+                return EXIT_FAILURE;
+            }
+        }
+    }
+
+    map_draw(&map);
+    map_destroy(&map);
+    return EXIT_SUCCESS;
+}

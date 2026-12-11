@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "game.h"
@@ -55,6 +56,45 @@ void map_destroy(Map* map) {
     map->tiles[index] = tile;
 
     return true;
+}
+
+//  Tile:       Cores       Cor                                 |   Simbolo
+//              \x1b[0m	    Reseta cor e estilo para o padrão   |
+//  TILE_FLOOR  \x1b[90m	Cinza escuro                        |   .
+//  TILE_WALL   \x1b[37m	Branco                              |   #
+//  TILE_STAIR  \x1b[33m	Amarelo                             |   >
+//  TILE_WALL   \x1b[36m	Ciano                               |   #
+
+// Concat (Cor + Caractere + Reset)
+void map_draw(const Map* map) {
+    if (map == nullptr || map->tiles == nullptr) {
+        return;
+    }
+    // TODO: Constantes e cores
+    char floor_c = '.';
+    char wall_c = '#';
+    char stair_c = '>';
+    for (int y = 0; y < map->height; y++) {
+        for (int x = 0; x < map->width; x++) {
+            Tile tile = map_get_tile(map, x, y);
+            switch (tile) {
+                case TILE_FLOOR: {
+                    printf("\x1b[90m%c\x1b[0m", floor_c);
+                    break;
+                }
+                case TILE_STAIR: {
+                    printf("\x1b[33m%c\x1b[0m", stair_c);
+                    break;
+                }
+                case TILE_WALL: {
+                    printf("\x1b[37m%c\x1b[0m", wall_c);
+                    break;
+                    ;
+                }
+            }
+        }
+        printf("\n");
+    }
 }
 
 static bool isValidTile(const Map* map, int x, int y) {
