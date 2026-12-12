@@ -24,7 +24,7 @@ typedef struct {
 [[nodiscard]] bool map_create(Map* map, int width, int height);
 void map_destroy(Map* map);
 
-void map_draw(const Map* map);
+void map_draw(const Map* map, const Player* player);
 
 /*
  * Coordenada inválida retorna TILE_WALL - block move

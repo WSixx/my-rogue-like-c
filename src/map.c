@@ -63,19 +63,26 @@ void map_destroy(Map* map) {
 //  TILE_FLOOR  \x1b[90m	Cinza escuro                        |   .
 //  TILE_WALL   \x1b[37m	Branco                              |   #
 //  TILE_STAIR  \x1b[33m	Amarelo                             |   >
-//  TILE_WALL   \x1b[36m	Ciano                               |   #
+//  PLAYER      \x1b[32m	Verde                               |   @
 
 // Concat (Cor + Caractere + Reset)
-void map_draw(const Map* map) {
-    if (map == nullptr || map->tiles == nullptr) {
+void map_draw(const Map* map, const Player* player) {
+    if (map == nullptr || map->tiles == nullptr || player == nullptr) {
         return;
     }
+
     // TODO: Constantes e cores
     char floor_c = '.';
     char wall_c = '#';
     char stair_c = '>';
+    char player_c = '@';
+
     for (int y = 0; y < map->height; y++) {
         for (int x = 0; x < map->width; x++) {
+            if (player->x == x && player->y == y) {
+                printf("\x1b[32m%c\x1b[0m", player_c);
+                continue;
+            }
             Tile tile = map_get_tile(map, x, y);
             switch (tile) {
                 case TILE_FLOOR: {
@@ -89,7 +96,6 @@ void map_draw(const Map* map) {
                 case TILE_WALL: {
                     printf("\x1b[37m%c\x1b[0m", wall_c);
                     break;
-                    ;
                 }
             }
         }

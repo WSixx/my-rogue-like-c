@@ -5,6 +5,7 @@
 
 int main(void) {
     Map map;
+    Player player = {3, 3};
 
     int width = 10;
     int height = 6;
@@ -32,7 +33,7 @@ int main(void) {
             }
         }
     }
-    map_draw(&map);
+    map_draw(&map, &player);
     map_destroy(&map);
     return EXIT_SUCCESS;
 }
