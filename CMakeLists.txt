@@ -7,7 +7,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_executable(game src/game.c
     include/game.h
-    src/map.c)
+    src/map.c
+    src/terminal.c
+    include/terminal.h)
 target_include_directories(game PRIVATE include)
 target_compile_options(game PRIVATE -Wall -Wextra -Wpedantic -g -fsanitize=address,undefined) 
 target_link_options(game PRIVATE -fsanitize=address,undefined)

@@ -14,7 +14,7 @@ int main(void) {
     bool map_created = map_create(&map, width, height);
 
     if (!map_created) {
-        printf("Map was not created\n");
+        perror("Map was not created\n");
         return EXIT_FAILURE;
     }
 
@@ -27,7 +27,7 @@ int main(void) {
                 map_seted = map_set_tile(&map, TILE_FLOOR, x, y);
             }
             if (!map_seted) {
-                printf("Map was not seted\n");
+                perror("Map was not seted\n");
                 map_destroy(&map);
                 return EXIT_FAILURE;
             }
@@ -35,5 +35,6 @@ int main(void) {
     }
     map_draw(&map, &player);
     map_destroy(&map);
+
     return EXIT_SUCCESS;
 }
