@@ -29,3 +29,31 @@ static void term_disable_raw(void) { tcsetattr(STDIN_FILENO, TCSAFLUSH, &orig_te
     }
     return true;
 }
+
+/*
+    1  - Success
+    0  - EOF
+   -1  - ERROR
+*/
+[[nodiscard]] bool term_read_key(char* out_key) {
+    if (out_key == nullptr) {
+        return false;
+    }
+
+    ssize_t reading = read(STDIN_FILENO, out_key, 1);
+
+    if (reading == -1) {
+        perror("Error reading...");
+        return false;
+    } else if (reading == 0) {
+        return false;
+    }
+
+    return true;
+}
+
+// Limpa tela + move cursor top left
+void term_clear(void) {
+    printf("\x1b[2J\x1b[H");
+    fflush(stdout);
+}
