@@ -1,5 +1,7 @@
 #include "dungeon.h"
 
+#include <stdlib.h>
+
 #include "game.h"
 
 /**
@@ -108,6 +110,25 @@ typedef struct {
              (b->y >= a->y + a->height + 1) || (a->y >= b->y + b->height + 1));
 }
 
+[[nodiscard]] static int random_range(int min, int max) {
+    if (min >= max) {
+        return min;
+    }
+    return min +
+           (int)((unsigned int)rand() /
+                 ((unsigned int)RAND_MAX / ((unsigned int)max - (unsigned int)min + 1u) +
+                  1u));
+}
+
+/**
+ * @brief    limites eixo horizontal:
+ *               -   min_x = 1
+ *               -   max_x = map->width - w - 1
+ *           limites eixo horizontal:
+ *               -   min_y = 1
+ *               -   max_y = map->height -h - 1
+ *
+ */
 [[nodiscard]] bool dungeon_generate(Map* map, Player* player) {
     if (map == nullptr || map->tiles == nullptr) {
         return false;

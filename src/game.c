@@ -2,12 +2,15 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 #include "terminal.h"
 
 static bool check_tile_wall(const Tile tile) { return tile == TILE_WALL; }
 
 int main(void) {
+    srand((unsigned int)time(nullptr));
+
     Map map;
     Player player = {3, 3};
 
