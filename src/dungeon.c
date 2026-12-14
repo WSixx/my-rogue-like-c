@@ -14,12 +14,36 @@ typedef struct {
 } Room;
 
 /**
+ * @brief Escava um túnel vertical entre y1 e y2 na linha x.
+ *
+ * @param y1  Coordenada Y inicial.
+ * @param y2  Coordenada Y final.
+ * @param x   Coordenada X do túnel.
+ */
+[[nodiscard]] static bool carve_v_tunnel(Map* map, int y1, int y2, int x) {
+    if (map == nullptr || map->tiles == nullptr) {
+        return false;
+    }
+
+    // start sempre recebe menor valor
+    int start = (y1 <= y2) ? y1 : y2;
+    int end = (y1 >= y2) ? y1 : y2;
+
+    for (int y = start; y <= end; y++) {
+        if (!map_set_tile(map, TILE_FLOOR, x, y)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
  * @brief Escava um túnel horizontal entre x1 e x2 na linha y.
  *
  * @param x1  Coordenada X inicial.
  * @param x2  Coordenada X final.
  * @param y   Coordenada Y do túnel.
- * @return true se o túnel foi escavado dentro dos limites; false caso contrário.
  */
 [[nodiscard]] static bool carve_h_tunnel(Map* map, int x1, int x2, int y) {
     if (map == nullptr || map->tiles == nullptr) {
@@ -32,6 +56,21 @@ typedef struct {
 
     for (int x = start; x <= end; x++) {
         if (!map_set_tile(map, TILE_FLOOR, x, y)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+[[nodiscard]] static bool carve_corridor(Map* map, int x1, int y1, int x2, int y2,
+                                         bool horizontal_first) {
+    if (horizontal_first) {
+        if (!carve_h_tunnel(map, x1, x2, y1) || !carve_v_tunnel(map, y1, y2, x2)) {
+            return false;
+        }
+    } else {
+        if (!carve_v_tunnel(map, y1, y2, x1) || !carve_h_tunnel(map, x1, x2, y2)) {
             return false;
         }
     }
