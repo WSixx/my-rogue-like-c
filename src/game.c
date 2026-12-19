@@ -8,9 +8,6 @@
 #include "dungeon.h"
 #include "terminal.h"
 
-static bool check_tile_wall(const Tile tile) { return tile == TILE_WALL; }
-static bool check_tile_stair(const Tile tile) { return tile == TILE_STAIR; }
-
 int main(void) {
     srand((unsigned int)time(nullptr));
 
@@ -80,17 +77,27 @@ int main(void) {
                 opc_message = "Opção inválida\n";
                 continue;
         }
-        if (!check_tile_wall(map_get_tile(&map, next_x, next_y))) {
-            if (!check_tile_stair(map_get_tile(&map, next_x, next_y))) {
-                player.x = next_x;
-                player.y = next_y;
-            } else {
+
+        if (!running) {
+            break;
+        }
+
+        Tile curr_tile = map_get_tile(&map, next_x, next_y);
+
+        switch (curr_tile) {
+            case TILE_WALL:
+                break;
+            case TILE_STAIR:
                 if (!dungeon_generate(&map, &player)) {
                     map_destroy(&map);
                     return EXIT_FAILURE;
                 }
                 floor_count++;
-            }
+                break;
+            case TILE_FLOOR:
+                player.x = next_x;
+                player.y = next_y;
+                break;
         }
     }
 
