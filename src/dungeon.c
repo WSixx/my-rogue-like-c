@@ -17,6 +17,7 @@ typedef struct {
 } Room;
 
 constexpr int MIN_ROOM_SIZE = 2;
+constexpr int MIN_ROOMS = 2;
 constexpr int MAX_ROOM_SIZE = 14;
 constexpr int MAX_ROOM_COUNT = 14;
 constexpr int MAX_TRIES = MAX_ROOM_COUNT * 20;
@@ -216,7 +217,28 @@ constexpr int MAX_TRIES = MAX_ROOM_COUNT * 20;
         room_count++;
     }
 
-    if (room_count == 0) {
+    if (room_count < MIN_ROOMS) {
+        return false;
+    }
+
+    Room curr_farthest_room = {};
+    int latest_distance = 0;
+    curr_farthest_room = rooms[1];
+
+    for (int room = 1; room <= room_count - 1; room++) {
+        int center_x = get_room_center(rooms[room].width, rooms[room].x);
+        int center_y = get_room_center(rooms[room].height, rooms[room].y);
+        int distance_candidate = abs(player->x - center_x) + abs(player->y - center_y);
+        if (distance_candidate >= latest_distance) {
+            curr_farthest_room = rooms[room];
+            latest_distance = distance_candidate;
+        }
+    }
+
+    int center_x = get_room_center(curr_farthest_room.width, curr_farthest_room.x);
+    int center_y = get_room_center(curr_farthest_room.height, curr_farthest_room.y);
+
+    if (!map_set_tile(map, TILE_STAIR, center_x, center_y)) {
         return false;
     }
 
