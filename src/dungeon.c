@@ -1,5 +1,6 @@
 #include "dungeon.h"
 
+#include <stddef.h>
 #include <stdlib.h>
 
 #include "game.h"
@@ -14,6 +15,10 @@ typedef struct {
     int width;
     int height;
 } Room;
+
+constexpr int MIN_ROOM_SIZE = 1;
+constexpr int MAX_ROOM_SIZE = 12;
+constexpr int MAX_ROOM_COUNT = 12;
 
 /**
  * @brief Escava um túnel vertical entre y1 e y2 na linha x.
@@ -120,11 +125,13 @@ typedef struct {
                   1u));
 }
 
+[[nodiscard]] static int get_room_center(int a, int b) { return a / 2 + b; }
+
 /**
  * @brief    limites eixo horizontal:
  *               -   min_x = 1
  *               -   max_x = map->width - w - 1
- *           limites eixo horizontal:
+ *           limites eixo vertical:
  *               -   min_y = 1
  *               -   max_y = map->height -h - 1
  *
@@ -134,6 +141,82 @@ typedef struct {
         return false;
     }
     if (player == nullptr) {
+        return false;
+    }
+    int room_min = MIN_ROOM_SIZE + 2;
+
+    // Ter espaco ao menos de 2 paredes e um vazio
+    if (map->width < room_min || map->height < room_min) {
+        return false;
+    }
+
+    for (int y = 0; y < map->height; y++) {
+        for (int x = 0; x < map->width; x++) {
+            if (!map_set_tile(map, TILE_WALL, x, y)) {
+                return false;
+            }
+        }
+    }
+
+    int room_count = 0;
+    Room rooms[MAX_ROOM_COUNT] = {0};
+
+    int min_map_w = (map->width - 2);
+    int min_map_h = (map->height - 2);
+
+    int min_w = (min_map_w <= MAX_ROOM_SIZE) ? min_map_w : MAX_ROOM_SIZE;
+    int min_h = (min_map_h <= MAX_ROOM_SIZE) ? min_map_h : MAX_ROOM_SIZE;
+
+    int tries = 0;
+    int MAX_TRIES = MAX_ROOM_COUNT * 2;
+
+    while (tries < MAX_TRIES && room_count < MAX_ROOM_COUNT) {
+        int room_w = random_range(MIN_ROOM_SIZE, min_w);
+        int room_h = random_range(MIN_ROOM_SIZE, min_h);
+
+        int max_x = map->width - room_w - 1;
+        int max_y = map->height - room_h - 1;
+
+        Room candidate = {random_range(1, max_x), random_range(1, max_y), room_w, room_h};
+
+        tries++;
+        if (room_count == 0) {
+            if (!carve_room(map, &candidate)) {
+                continue;
+            }
+            player->x = get_room_center(candidate.width, candidate.x);
+            player->y = get_room_center(candidate.height, candidate.y);
+        } else {
+            bool has_overlap = false;
+            for (int i = 0; i <= room_count - 1; i++) {
+                if (room_overlap(&rooms[i], &candidate)) {
+                    has_overlap = true;
+                    break;
+                }
+            }
+            if (!has_overlap) {
+                if (!carve_room(map, &candidate)) {
+                    continue;
+                }
+                if (!carve_corridor(map,
+                                    get_room_center(rooms[room_count - 1].width,
+                                                    rooms[room_count - 1].x),
+                                    get_room_center(rooms[room_count - 1].height,
+                                                    rooms[room_count - 1].y),
+                                    get_room_center(candidate.width, candidate.x),
+                                    get_room_center(candidate.height, candidate.y),
+                                    (random_range(1, 2) % 2 == 0) ? true : false)) {
+                    return false;
+                }
+            } else {
+                continue;
+            }
+        }
+        rooms[room_count] = candidate;
+        room_count++;
+    }
+
+    if (room_count == 0) {
         return false;
     }
 
