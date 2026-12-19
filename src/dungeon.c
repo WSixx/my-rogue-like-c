@@ -16,9 +16,10 @@ typedef struct {
     int height;
 } Room;
 
-constexpr int MIN_ROOM_SIZE = 1;
-constexpr int MAX_ROOM_SIZE = 12;
-constexpr int MAX_ROOM_COUNT = 12;
+constexpr int MIN_ROOM_SIZE = 2;
+constexpr int MAX_ROOM_SIZE = 14;
+constexpr int MAX_ROOM_COUNT = 14;
+constexpr int MAX_TRIES = MAX_ROOM_COUNT * 20;
 
 /**
  * @brief Escava um túnel vertical entre y1 e y2 na linha x.
@@ -168,7 +169,6 @@ constexpr int MAX_ROOM_COUNT = 12;
     int min_h = (min_map_h <= MAX_ROOM_SIZE) ? min_map_h : MAX_ROOM_SIZE;
 
     int tries = 0;
-    int MAX_TRIES = MAX_ROOM_COUNT * 2;
 
     while (tries < MAX_TRIES && room_count < MAX_ROOM_COUNT) {
         int room_w = random_range(MIN_ROOM_SIZE, min_w);

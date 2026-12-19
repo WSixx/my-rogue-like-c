@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <time.h>
 
+#include "dungeon.h"
 #include "terminal.h"
 
 static bool check_tile_wall(const Tile tile) { return tile == TILE_WALL; }
@@ -16,8 +17,8 @@ int main(void) {
 
     bool running = true;
 
-    int width = 20;
-    int height = 12;
+    int width = 40;
+    int height = 35;
 
     bool map_created = map_create(&map, width, height);
 
@@ -26,20 +27,9 @@ int main(void) {
         return EXIT_FAILURE;
     }
 
-    for (int y = 1; y < height - 1; y++) {
-        for (int x = 1; x < width - 1; x++) {
-            bool map_seted = false;
-            if (x == 4 && y == 4) {
-                map_seted = map_set_tile(&map, TILE_STAIR, x, y);
-            } else {
-                map_seted = map_set_tile(&map, TILE_FLOOR, x, y);
-            }
-            if (!map_seted) {
-                printf("Map was not seted\n");
-                map_destroy(&map);
-                return EXIT_FAILURE;
-            }
-        }
+    if (!dungeon_generate(&map, &player)) {
+        map_destroy(&map);
+        return EXIT_FAILURE;
     }
 
     if (!term_enable_raw()) {
